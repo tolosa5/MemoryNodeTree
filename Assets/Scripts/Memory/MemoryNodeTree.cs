@@ -13,6 +13,7 @@ public class MemoryNodeTree : MonoBehaviour
     private Dictionary<string, List<MemoryEdge>> outgoing, incoming;
     private Dictionary<string, List<MemoryEdge>> edgesByFact;
     private List<MemoryFact> confirmedFacts = new();
+    private List<MemoryNode> completedNodes = new();
 
     public MemoryNode GetNodeById(string nodeId) => nodeById[nodeId];
     public List<MemoryEdge> GetOutgoing(string nodeId) => outgoing[nodeId];
@@ -48,14 +49,17 @@ public class MemoryNodeTree : MonoBehaviour
 
         foreach (var edge in edges)
         {
-            //esto aun no contempla el caso de que un nodo tenga multiples edges salientes o entrantes
-            if (!outgoing.ContainsKey(edge.FromNode.Id))
+            if (outgoing.ContainsKey(edge.FromNode.Id))
+                outgoing[edge.FromNode.Id].Add(edge);
+            else
             {
                 outgoing[edge.FromNode.Id] = new List<MemoryEdge>();
                 outgoing[edge.FromNode.Id].Add(edge);
             }
 
-            if (!incoming.ContainsKey(edge.FromNode.Id))
+            if (incoming.ContainsKey(edge.FromNode.Id))
+                incoming[edge.FromNode.Id].Add(edge);
+            else
             {
                 incoming[edge.FromNode.Id] = new List<MemoryEdge>();
                 incoming[edge.FromNode.Id].Add(edge);
@@ -76,5 +80,22 @@ public class MemoryNodeTree : MonoBehaviour
     private void StartNewRun()
     {
         MemoryRun newRun = new MemoryRun(StartNodeId, eventBus);
+        eventBus.Subscribe<OnCompletedRun>(CompletedRun);
+    }
+
+    private void CompletedRun(OnCompletedRun ev)
+    {
+        MemoryRun completedRun = ev.memoryRun;
+        foreach (var fact in completedRun.pendingFacts)
+        {
+            if (!confirmedFacts.Contains(fact))
+                confirmedFacts.Add(fact);
+        }
+
+        foreach (var node in completedRun.completedNodes)
+        {
+            if (!completedNodes.Contains(node))
+                completedNodes.Add(node);
+        }
     }
 }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-
 [CreateAssetMenu(fileName = "GameEventBus", menuName = "Core/GameEventBus")]
 public class GameEventBus : ScriptableObject
 {

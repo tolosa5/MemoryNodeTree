@@ -58,6 +58,11 @@ public class MemoryNode : ScriptableObject
         //Desuscribo para que no se llame a un CompleteNode equivocado si se completa otro nivel
         eventBus.Unsubscribe<OnCompletedLevel>(CompleteNode);
     }
+    
+    public void TakeDecision(RunDecisions decision)
+    {
+        eventBus.Raise(new OnTakeDecision(decision));
+    }
 }
 
 [Serializable]

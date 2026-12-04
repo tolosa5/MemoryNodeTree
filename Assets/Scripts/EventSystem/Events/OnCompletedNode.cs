@@ -44,3 +44,12 @@ public class OnLoadLevel
         this.levelId = levelId;
     }
 }
+
+public class OnTakeDecision
+{
+    public RunDecisions decision;
+    public OnTakeDecision(RunDecisions decision)
+    {
+        this.decision = decision;
+    }
+}

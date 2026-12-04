@@ -12,16 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92b08016bd383604fa322743ce885c62, type: 3}
   m_Name: Node_001
   m_EditorClassIdentifier: Assembly-CSharp::MemoryNode
-  levelData: {fileID: 0}
-  memoryText: 
+  id: 6e49750b-6106-4df2-a386-06f26febd7a0
   nodeType: 0
   isLocked: 0
-  needsKey: 0
-  keyToUnlock: {fileID: 0}
   isCompleted: 0
-  opensOnComplete: 0
-  droppedKeyOnComplete: {fileID: 0}
-  branches: 0
-  branchedMemoryNodes: []
-  isEndNode: 0
-  nextMemoryNode: {fileID: 11400000, guid: e8ce81ff0a2596f4785283b46ce50506, type: 2}
+  providedFactOnComplete: {fileID: 0}

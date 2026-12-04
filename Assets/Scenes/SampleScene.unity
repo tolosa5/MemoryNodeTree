@@ -148,7 +148,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 941fdb9767f2e8f41894edb950afd3a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MemoryNodeTree
-  StartNodeId: c12f2f49-cbac-4130-b15f-7335c263f5c5
+  eventBus: {fileID: 11400000, guid: b0c4e251a5cb7ce40acc21d44e4c2d88, type: 2}
+  StartNodeId: 6e49750b-6106-4df2-a386-06f26febd7a0
   nodes:
   - {fileID: 11400000, guid: 831bf02ae8f6c404a992047334e0c6ac, type: 2}
   - {fileID: 11400000, guid: e8ce81ff0a2596f4785283b46ce50506, type: 2}
@@ -164,6 +165,8 @@ MonoBehaviour:
   - Id: StartEdge
     FromNode: {fileID: 11400000, guid: 831bf02ae8f6c404a992047334e0c6ac, type: 2}
     ToNode: {fileID: 11400000, guid: e8ce81ff0a2596f4785283b46ce50506, type: 2}
+    RequiredFact: {fileID: 0}
+    BranchDecision: 0
     ChoiceLabel: '-'
     LockedHint: '-'
 --- !u!4 &189239964

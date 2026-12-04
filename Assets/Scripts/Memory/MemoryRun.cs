@@ -18,6 +18,7 @@ public class MemoryRun
     public List<MemoryFact> pendingFacts = new();
     //la ultima decision que tomaste, se usa para determinar a que nodo ir en caso de que haya una bifurcacion
     public RunDecisions runDecision;
+    public List<MemoryNode> completedNodes = new();
     
     public MemoryRun(string startNodeId, GameEventBus eventBus)
     {
@@ -29,17 +30,21 @@ public class MemoryRun
         
         this.eventBus.Subscribe<OnCompletedNode>(NodeCompleted);
         this.eventBus.Subscribe<OnDropMemoryFact>(AddFact);
+        this.eventBus.Subscribe<OnTakeDecision>(TakeDecision);
     }
     
     private void AddFact(OnDropMemoryFact ev)
     {
         pendingFacts.Add(ev.memoryFact);
     }
+    
+    private void TakeDecision(OnTakeDecision ev) => runDecision = ev.decision;
 
     private void NodeCompleted(OnCompletedNode ev)
     {
         //aun por decidir si esta funcion la llama un evento desde el nodo
         //o si la llama el run y el evento llegar a memoryNodeTree, quiza ambos rollo cadena?
+        completedNodes.Add(MemoryNodeTree.Instance.GetNodeById(currentNodeId));
         
         if (MemoryNodeTree.Instance.IsEnding(currentNodeId))
         {
@@ -87,5 +92,9 @@ public class MemoryRun
     {
         eventBus.Raise(new OnCompletedRun(this));
         //Deberia aqui llamarse al clear del eventbus?
+        
+        eventBus.Unsubscribe<OnCompletedNode>(NodeCompleted);
+        eventBus.Unsubscribe<OnDropMemoryFact>(AddFact);
+        eventBus.Unsubscribe<OnTakeDecision>(TakeDecision);
     }
 }

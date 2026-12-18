@@ -5,8 +5,11 @@ public class MemoryNodeTree : MonoBehaviour
 {
     public static MemoryNodeTree Instance { get; private set; }
     [SerializeField] private GameEventBus eventBus;
+    private MemoryRun currentRun;
     public string StartNodeId;
+    
     [SerializeField] private List<MemoryNode> nodes = new();
+    public List<MemoryNode> Nodes => nodes;
     [SerializeField] private List<MemoryEdge> edges = new();
     
     private Dictionary<string, MemoryNode> nodeById;
@@ -21,6 +24,7 @@ public class MemoryNodeTree : MonoBehaviour
     public List<MemoryFact> GetConfirmedFacts() => confirmedFacts;
     public bool IsBranching(string nodeId) => outgoing[nodeId].Count > 1;
     public bool IsEnding(string nodeId) => outgoing[nodeId].Count == 0;
+    public MemoryRun GetCurrentRun() => currentRun;
 
     private void Awake()
     {
@@ -77,15 +81,16 @@ public class MemoryNodeTree : MonoBehaviour
         }
     }
     
-    private void StartNewRun()
+    public void StartNewRun()
     {
-        MemoryRun newRun = new MemoryRun(StartNodeId, eventBus);
+        currentRun = new MemoryRun(StartNodeId, eventBus);
         eventBus.Subscribe<OnCompletedRun>(CompletedRun);
     }
 
     private void CompletedRun(OnCompletedRun ev)
     {
-        MemoryRun completedRun = ev.memoryRun;
+        MemoryRun completedRun = currentRun;
+        currentRun = null;
         foreach (var fact in completedRun.pendingFacts)
         {
             if (!confirmedFacts.Contains(fact))
@@ -97,5 +102,7 @@ public class MemoryNodeTree : MonoBehaviour
             if (!completedNodes.Contains(node))
                 completedNodes.Add(node);
         }
+        
+        Debug.Log("Completed run, confirmed facts: " + string.Join(", ", confirmedFacts.ConvertAll(f => f.name)));
     }
 }

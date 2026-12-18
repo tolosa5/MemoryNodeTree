@@ -34,6 +34,7 @@ public class MemoryNode : ScriptableObject
     {
         this.eventBus = eventBus;
         this.eventBus.Subscribe<OnCompletedLevel>(CompleteNode);
+        Debug.Log("Entering node: " + id);
     }
 
     //A esto se llamara desde memoryRun cuando se vaya a este nodo,

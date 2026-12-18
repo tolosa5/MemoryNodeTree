@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 //Las diferentes decisiones que puedes tomar
 public enum RunDecisions
@@ -13,7 +14,6 @@ public class MemoryRun
 {
     public string currentNodeId;
     private GameEventBus eventBus;
-    private LevelHandler levelHandler;
     //las cosas que aprendes no se confirman hasta que completas el nodo, por lo que se guardan en pendingFacts
     public List<MemoryFact> pendingFacts = new();
     //la ultima decision que tomaste, se usa para determinar a que nodo ir en caso de que haya una bifurcacion
@@ -22,10 +22,11 @@ public class MemoryRun
     
     public MemoryRun(string startNodeId, GameEventBus eventBus)
     {
-        currentNodeId = startNodeId;
         this.eventBus = eventBus;
         
-        levelHandler = new LevelHandler(startNodeId, eventBus);
+        currentNodeId = startNodeId;
+        MemoryNodeTree.Instance.GetNodeById(currentNodeId).EnterNode(this.eventBus);
+        
         eventBus.Raise(new OnLoadLevel(currentNodeId));
         
         this.eventBus.Subscribe<OnCompletedNode>(NodeCompleted);
@@ -36,6 +37,7 @@ public class MemoryRun
     private void AddFact(OnDropMemoryFact ev)
     {
         pendingFacts.Add(ev.memoryFact);
+        Debug.Log("Fact added to pendingFacts: " + ev.memoryFact.name);
     }
     
     private void TakeDecision(OnTakeDecision ev) => runDecision = ev.decision;
@@ -45,6 +47,7 @@ public class MemoryRun
         //aun por decidir si esta funcion la llama un evento desde el nodo
         //o si la llama el run y el evento llegar a memoryNodeTree, quiza ambos rollo cadena?
         completedNodes.Add(MemoryNodeTree.Instance.GetNodeById(currentNodeId));
+        Debug.Log("Node completed: " + MemoryNodeTree.Instance.GetNodeById(currentNodeId));
         
         if (MemoryNodeTree.Instance.IsEnding(currentNodeId))
         {
@@ -96,5 +99,6 @@ public class MemoryRun
         eventBus.Unsubscribe<OnCompletedNode>(NodeCompleted);
         eventBus.Unsubscribe<OnDropMemoryFact>(AddFact);
         eventBus.Unsubscribe<OnTakeDecision>(TakeDecision);
+        
     }
 }

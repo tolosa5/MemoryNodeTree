@@ -6,6 +6,8 @@ public class FileDataHandler
 {
     private string dataDirPath;
     private string dataFileName;
+
+    private readonly string encryptionCodeWord = "plate";
     
     public FileDataHandler(string dataDirPath, string dataFileName)
     {
@@ -20,6 +22,9 @@ public class FileDataHandler
         {
             Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
             string dataToStore = JsonUtility.ToJson(data);
+            
+            dataToStore = EncryptDecrypt(dataToStore);
+            
             using (FileStream fileStream = new FileStream(fullPath, FileMode.Create))
             {
                 using (StreamWriter writer = new StreamWriter(fileStream))
@@ -49,6 +54,8 @@ public class FileDataHandler
                     dataToLoad = reader.ReadToEnd();
                 }
                 
+                dataToLoad = EncryptDecrypt(dataToLoad);
+                
                 loadedData = JsonUtility.FromJson<GameData>(dataToLoad);
             }
             catch (Exception e)
@@ -57,5 +64,15 @@ public class FileDataHandler
             }
         }
         return loadedData;
+    }
+    
+    private string EncryptDecrypt(string data)
+    {
+        string modifiedData = "";
+        for (int i = 0; i < data.Length; i++)
+        {
+            modifiedData += (char)(data[i] ^ encryptionCodeWord[i % encryptionCodeWord.Length]);
+        }
+        return modifiedData;
     }
 }

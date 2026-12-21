@@ -10,7 +10,7 @@ public enum RunDecisions
     C
 };
 
-public class MemoryRun 
+public class MemoryRun : IDataPersistence
 {
     public string currentNodeId;
     private GameEventBus eventBus;
@@ -69,6 +69,7 @@ public class MemoryRun
             {
                 return edge.ToNode.Id;
             }
+            
             //si es bifurcacion, busca de los nodos posibles el que tenga la decision que tomaste
             if (edge.RequiredFact == null || MemoryNodeTree.Instance.GetConfirmedFacts().Contains(edge.RequiredFact) && 
                      MemoryNodeTree.Instance.IsBranching(currentNodeId))
@@ -100,5 +101,19 @@ public class MemoryRun
         eventBus.Unsubscribe<OnDropMemoryFact>(AddFact);
         eventBus.Unsubscribe<OnTakeDecision>(TakeDecision);
         
+    }
+    
+    public void SaveData(ref GameData data)
+    {
+        data.currentNodeId = currentNodeId;
+        data.runDecision = runDecision.ToString();
+        data.runCompletedNodesIds = completedNodes.ConvertAll(n => n.Id);
+    }
+
+    public void LoadData(GameData data)
+    {
+        currentNodeId = data.currentNodeId;
+        runDecision = (RunDecisions)Enum.Parse(typeof(RunDecisions), data.runDecision);
+        completedNodes = data.runCompletedNodesIds.ConvertAll(MemoryNodeTree.Instance.GetNodeById);
     }
 }

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using UnityEngine;
 
-public class MemoryNodeTree : MonoBehaviour
+public class MemoryNodeTree : MonoBehaviour, IDataPersistence
 {
     public static MemoryNodeTree Instance { get; private set; }
     [SerializeField] private GameEventBus eventBus;
@@ -11,14 +13,17 @@ public class MemoryNodeTree : MonoBehaviour
     [SerializeField] private List<MemoryNode> nodes = new();
     public List<MemoryNode> Nodes => nodes;
     [SerializeField] private List<MemoryEdge> edges = new();
+    [SerializeField] private List<MemoryFact> facts = new();
     
     private Dictionary<string, MemoryNode> nodeById;
+    private Dictionary<string, MemoryFact> factById;
     private Dictionary<string, List<MemoryEdge>> outgoing, incoming;
     private Dictionary<string, List<MemoryEdge>> edgesByFact;
     private List<MemoryFact> confirmedFacts = new();
     private List<MemoryNode> completedNodes = new();
 
     public MemoryNode GetNodeById(string nodeId) => nodeById[nodeId];
+    public MemoryFact GetFactById(string factId) => factById[factId];
     public List<MemoryEdge> GetOutgoing(string nodeId) => outgoing[nodeId];
     public List<MemoryEdge> GetIncoming(string nodeId) => incoming[nodeId];
     public List<MemoryFact> GetConfirmedFacts() => confirmedFacts;
@@ -49,27 +54,30 @@ public class MemoryNodeTree : MonoBehaviour
         foreach (var node in nodes)
         {
             nodeById[node.Id] = node;
+            
+            outgoing[node.Id] = new List<MemoryEdge>();
+            outgoing[node.Id].AddRange(edges.Where(e => e.FromNode.Id == node.Id));
+            
+            incoming[node.Id] = new List<MemoryEdge>();
+            incoming[node.Id].AddRange(edges.Where(e => e.ToNode.Id == node.Id));
+        }
+
+        foreach (var fact in facts)
+        {
+            factById[fact.Id] = fact;
+        }
+
+        //Debug
+        foreach (var node in nodes)
+        {
+            foreach (var outgoingEdge in outgoing[node.Id])
+            {
+                Debug.Log($"Node {node.Id} has outgoing edge to {outgoingEdge.ToNode.Id}");
+            }
         }
 
         foreach (var edge in edges)
         {
-            if (outgoing.ContainsKey(edge.FromNode.Id))
-                outgoing[edge.FromNode.Id].Add(edge);
-            else
-            {
-                outgoing[edge.FromNode.Id] = new List<MemoryEdge>();
-                outgoing[edge.FromNode.Id].Add(edge);
-            }
-
-            if (incoming.ContainsKey(edge.FromNode.Id))
-                incoming[edge.FromNode.Id].Add(edge);
-            else
-            {
-                incoming[edge.FromNode.Id] = new List<MemoryEdge>();
-                incoming[edge.FromNode.Id].Add(edge);
-            }
-
-            
             if (edge.RequiredFact != null)
             {
                 if (!edgesByFact.ContainsKey(edge.RequiredFact.Id))
@@ -104,5 +112,21 @@ public class MemoryNodeTree : MonoBehaviour
         }
         
         Debug.Log("Completed run, confirmed facts: " + string.Join(", ", confirmedFacts.ConvertAll(f => f.name)));
+    }
+    
+    public void SaveData(ref GameData data)
+    {
+        //Hay que convertir las cosas a guardar en tipos simples
+        
+        data.saveNodesIds = completedNodes.ConvertAll(n => n.Id);
+        data.saveFactsIds = confirmedFacts.ConvertAll(f => f.Id);
+    }
+
+    public void LoadData(GameData data)
+    {
+        //Y aqui que pasar de los simples a los que se usa
+        
+        completedNodes = data.saveNodesIds.ConvertAll(GetNodeById);
+        confirmedFacts = data.saveFactsIds.ConvertAll(GetFactById);
     }
 }

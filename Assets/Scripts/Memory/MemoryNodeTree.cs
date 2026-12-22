@@ -7,6 +7,7 @@ public class MemoryNodeTree : MonoBehaviour, IDataPersistence
 {
     public static MemoryNodeTree Instance { get; private set; }
     [SerializeField] private GameEventBus eventBus;
+    private VisualNodeTree visualNodeTree;
     private MemoryRun currentRun;
     public string StartNodeId;
     
@@ -42,6 +43,8 @@ public class MemoryNodeTree : MonoBehaviour, IDataPersistence
     private void Start()
     {
         BuildEdges();
+        visualNodeTree = GetComponent<VisualNodeTree>();
+        visualNodeTree.Initialize(nodes);
     }
 
     private void BuildEdges()
@@ -108,7 +111,14 @@ public class MemoryNodeTree : MonoBehaviour, IDataPersistence
         foreach (var node in completedRun.completedNodes)
         {
             if (!completedNodes.Contains(node))
+            {
                 completedNodes.Add(node);
+                foreach (var completedNode in completedRun.completedNodes)
+                {
+                    //Se actualiza el sprite de los nodos que se hayan completado en la visualizacion del arbol de nodos
+                    visualNodeTree.UpdateNodeVisuals(completedNode.Id, false);
+                }
+            }
         }
         
         Debug.Log("Completed run, confirmed facts: " + string.Join(", ", confirmedFacts.ConvertAll(f => f.name)));
